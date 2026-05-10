@@ -30,7 +30,7 @@ const Navbar = ({ user, setUser }) => {
       {/* CENTER - LINKS (desktop) */}
       <nav className={`nav-center ${menuOpen ? "open" : ""}`}>
         <Link to="/" onClick={closeMenu}>Home</Link>
-        <Link to="/laptops" onClick={closeMenu}>Laptops</Link>
+        <Link to="/products" onClick={closeMenu}>Laptops</Link>
         <Link to="/my-bookings" onClick={closeMenu}>Bookings</Link>
 
         {user?.role === "admin" && (

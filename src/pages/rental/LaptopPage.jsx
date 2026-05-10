@@ -2,17 +2,39 @@ import { useEffect, useState } from "react";
 import API from "../../api/axios";
 import "./LaptopPage.css";
 import { useNavigate } from "react-router-dom";
+import laptopImg from "../../components/assets/image.png";
+
+// 🔥 MAP ID → TEXT
+const categoryMap = {
+  2: "Laptop Gaming",
+  5: "Laptop Office",
+};
+
+const brandMap = {
+  2: "Dell",
+  3: "MSI",
+  4: "ASUS",
+  5: "Acer",
+};
+
+// 🔥 reverse map TEXT → ID
+const brandReverseMap = Object.fromEntries(
+  Object.entries(brandMap).map(([id, name]) => [name.toLowerCase(), id])
+);
+
+const categoryReverseMap = Object.fromEntries(
+  Object.entries(categoryMap).map(([id, name]) => [name.toLowerCase(), id])
+);
 
 const LaptopPage = () => {
   const [laptops, setLaptops] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [filters, setFilters] = useState({
-    brand: "",
-    gpu: "",
-    condition: "",
-    minPrice: "",
-    maxPrice: "",
+    category_id: "",
+    brand_id: "",
+    min_price: "",
+    max_price: "",
   });
 
   const [search, setSearch] = useState("");
@@ -24,28 +46,24 @@ const LaptopPage = () => {
     try {
       setLoading(true);
 
-      const res = await API.get("/products", { params: filters });
+      const params = {
+        skip: 0,
+        limit: 20,
+        is_active: true,
+      };
 
-      let data = res.data;
+      if (search.trim()) params.search = search;
 
-      // 🔥 ADVANCED SEARCH (IMPORTANT FIX)
-      if (search.trim() !== "") {
-        const term = search.toLowerCase();
+      if (filters.brand_id) params.brand_id = filters.brand_id;
+      if (filters.category_id) params.category_id = filters.category_id;
+      if (filters.min_price) params.min_price = filters.min_price;
+      if (filters.max_price) params.max_price = filters.max_price;
 
-        data = data.filter((lap) => {
-          return (
-            lap.brand?.toLowerCase().includes(term) ||
-            lap.model?.toLowerCase().includes(term) ||
-            lap.specs?.processor?.toLowerCase().includes(term) ||
-            lap.specs?.gpu?.toLowerCase().includes(term) ||
-            lap.pricing?.perDay?.toString().includes(term)
-          );
-        });
-      }
+      const res = await API.get("/products", { params });
 
-      setLaptops(data);
+      setLaptops(res.data.products || []);
     } catch (err) {
-      console.error(err);
+      console.error("Lỗi lấy sản phẩm:", err);
     } finally {
       setLoading(false);
     }
@@ -53,81 +71,103 @@ const LaptopPage = () => {
 
   useEffect(() => {
     fetchLaptops();
-  }, [filters, search]); // 🔥 also trigger on search
+  }, [filters, search]);
 
   const handleChange = (e) => {
-    setFilters({ ...filters, [e.target.name]: e.target.value });
+    setFilters({
+      ...filters,
+      [e.target.name]: e.target.value,
+    });
   };
 
   return (
     <div className="laptops-page">
-      <h1>All Laptops</h1>
+      <h1>Danh sách Laptop</h1>
 
-      {/* 🔍 SEARCH */}
+      {/* SEARCH */}
       <input
         type="text"
-        placeholder="Search "
+        placeholder="Tìm kiếm..."
         className="search-bar"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
 
-      {/* 🎯 FILTERS */}
+      {/* FILTER (FIXED) */}
       <div className="filters">
-        <input name="brand" placeholder="Brand" onChange={handleChange} />
-        <input name="gpu" placeholder="GPU" onChange={handleChange} />
 
-        <select name="condition" onChange={handleChange}>
-          <option value="">Condition</option>
-          <option value="new">New</option>
-          <option value="good">Good</option>
-          <option value="used">Used</option>
+        {/* BRAND */}
+        <select name="brand_id" onChange={handleChange}>
+          <option value="">Tất cả thương hiệu</option>
+          {Object.entries(brandMap).map(([id, name]) => (
+            <option key={id} value={id}>
+              {name}
+            </option>
+          ))}
+        </select>
+
+        {/* CATEGORY */}
+        <select name="category_id" onChange={handleChange}>
+          <option value="">Tất cả danh mục</option>
+          {Object.entries(categoryMap).map(([id, name]) => (
+            <option key={id} value={id}>
+              {name}
+            </option>
+          ))}
         </select>
 
         <input
-          name="minPrice"
+          name="min_price"
           type="number"
-          placeholder="Min Price"
+          placeholder="Giá thấp nhất"
           onChange={handleChange}
         />
 
         <input
-          name="maxPrice"
+          name="max_price"
           type="number"
-          placeholder="Max Price"
+          placeholder="Giá cao nhất"
           onChange={handleChange}
         />
       </div>
 
-      {/* 📦 GRID */}
+      {/* GRID */}
       <div className="laptop-grid">
         {loading ? (
-          <p className="status-text">Loading...</p>
+          <p>Đang tải...</p>
         ) : laptops.length > 0 ? (
           laptops.map((lap) => (
             <div
-              key={lap._id}
+              key={lap.product_id}
               className="laptop-card"
-              onClick={() => navigate(`/products/${lap._id}`)}
+              onClick={() => navigate(`/products/${lap.product_id}`)}
             >
-              <img src={`${baseURL}${lap.images?.[0]}`} alt={lap.model} />
+              <img
+                src={
+                  lap.images?.length > 0
+                    ? `${baseURL}${lap.images[0]}`
+                    : laptopImg
+                }
+                alt={lap.title}
+              />
 
               <div className="card-body">
-                <h3>{lap.brand} {lap.model}</h3>
-                <p className="cpu">{lap.specs?.processor}</p>
+                <h3>
+                  {brandMap[lap.brand_id]} {lap.title}
+                </h3>
+
+                <p>{lap.description}</p>
 
                 <div className="bottom">
                   <span className="price">
-                    ₹{lap.pricing?.perDay} /day
+                    {lap.variants?.[0]?.price?.toLocaleString("vi-VN")} ₫
                   </span>
-
-                 
                 </div>
               </div>
             </div>
           ))
         ) : (
-          <p className="status-text">No laptops found</p>
+          <p>Không có sản phẩm</p>
         )}
       </div>
     </div>

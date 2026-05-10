@@ -25,14 +25,14 @@ const LaptopDetails = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const laptopRes = await API.get(`/laptops/${id}`);
+        const laptopRes = await API.get(`/products/${id}`);
         setLaptop(laptopRes.data);
       } catch (err) {
         setError("Failed to load laptop");
       }
 
       try {
-        const reviewRes = await API.get(`/reviews/laptop/${id}`);
+        // const reviewRes = await API.get(`/reviews/laptop/${id}`);
         setReviews(reviewRes.data);
       } catch (err) {
         setReviews([]);
