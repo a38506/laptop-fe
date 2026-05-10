@@ -1,0 +1,111 @@
+/* ===== CONTAINER ===== */
+.authPage-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: #ffffff;
+  padding: 20px;
+}
+
+/* ===== FORM ===== */
+.authPage-form {
+  width: 380px;
+  background: #ffffff;
+  padding: 35px;
+
+  border-radius: 14px;
+
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ===== TITLE ===== */
+.authPage-form h2 {
+  text-align: center;
+  color: #000;
+}
+
+/* ===== INPUT ===== */
+.authPage-form input {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+
+  background: #f9fafb;
+  color: #000;
+
+  transition: 0.2s;
+}
+
+.authPage-form input:focus {
+  border-color: #0e3386;
+  outline: none;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(14, 51, 134, 0.15);
+}
+
+/* ===== TEXT RIGHT ===== */
+.authPage-textRight {
+  text-align: right;
+}
+
+.authPage-textRight a {
+  font-size: 13px;
+  color: #0e3386;
+}
+
+/* ===== BUTTON ===== */
+.authPage-form button {
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+
+  background: #0e3386;
+  color: white;
+
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.authPage-form button:hover {
+  background: #1a4bb8;
+}
+
+/* ===== FOOTER ===== */
+.authPage-form p:not(.error) {
+  text-align: center;
+  color: #6b7280;
+}
+.authPage-form a {
+  color: #0e3386;
+  text-decoration: none;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 480px) {
+  .authPage-form {
+    width: 100%;
+    padding: 25px;
+  }
+
+  .authPage-container {
+    padding: 16px;
+  }
+}
+.input-error {
+  border: 1px solid red !important;
+  background: #fff0f0;
+}
+
+.error {
+  color: red;
+  font-size: 12px;
+  margin-top: -8px;
+}
